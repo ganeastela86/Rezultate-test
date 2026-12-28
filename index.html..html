@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test — Educație tehnologică: Modulul „Arta acului”</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --card: #ffffff;
+      --ink: #1f2421;
+      --muted: #5a625d;
+      --accent: #8c4a32;
+      --accent-soft: #f5ebe6;
+      --ok: #1e6f43;
+      --ok-bg: #e7f5ed;
+      --bad: #9e2a2b;
+      --bad-bg: #fdecec;
+      --send: #1f5f8b;
+      --border: #dfd9d0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .student-card,
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+
+    .student-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .student-grid { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+
+    .q-title {
+      font-weight: 600;
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .option:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .option input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #b7dfc8;
+    }
+
+    .feedback.incorrect {
+      display: block;
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid #f0bcbc;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-send {
+      background: var(--send);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .score-box,
+    .status-box {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .score-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .status-box.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #b7dfc8;
+    }
+
+    .status-box.err {
+      display: block;
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid #f0bcbc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Educație tehnologică — Modulul „Arta acului”</h1>
+      <p>Completează datele tale, răspunde la cele 5 întrebări, apasă „Verifică testul” și apoi „Trimite rezultatele”.</p>
+    </header>
+
+    <form id="quizForm">
+      <!-- Date elev -->
+      <section class="student-card">
+        <div class="student-grid">
+          <div class="field">
+            <label for="studentName">Nume și prenume *</label>
+            <input type="text" id="studentName" name="studentName" placeholder="Ex: Popescu Maria" required />
+          </div>
+          <div class="field">
+            <label for="studentClass">Clasa *</label>
+            <input type="text" id="studentClass" name="studentClass" placeholder="Ex: 7A" required />
+          </div>
+        </div>
+      </section>
+
+      <!-- Întrebarea 1 -->
+      <article class="question-card" data-correct="b">
+        <p class="q-title">1. Care este scopul principal al punctului de coasere „tivul ascuns” (invizibil)?</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q1" value="a" /><span>Să creeze un model decorativ în relief pe fața materialului.</span></label>
+          <label class="option"><input type="radio" name="q1" value="b" /><span>Să fixeze marginea unui tiv astfel încât cusătura să fie foarte puțin vizibilă pe față.</span></label>
+          <label class="option"><input type="radio" name="q1" value="c" /><span>Să prevină destrămarea marginilor brute prin surfilare lată.</span></label>
+          <label class="option"><input type="radio" name="q1" value="d" /><span>Să încrețească uniform materialul pentru volane.</span></label>
+        </div>
+        <div class="feedback" id="fb-q1"></div>
+      </article>
+
+      <!-- Întrebarea 2 -->
+      <article class="question-card" data-correct="c">
+        <p class="q-title">2. Ce tip de ac este cel mai potrivit pentru broderie manuală pe pânză cu ochiuri regulate (ex. etamină)?</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q2" value="a" /><span>Ac foarte subțire și ascuțit pentru mătase naturală.</span></label>
+          <label class="option"><input type="radio" name="q2" value="b" /><span>Ac curbat pentru tapițerie.</span></label>
+          <label class="option"><input type="radio" name="q2" value="c" /><span>Ac de broderie cu vârf bont (rotunjit) și ureche mai mare.</span></label>
+          <label class="option"><input type="radio" name="q2" value="d" /><span>Ac dublu pentru mașina de cusut.</span></label>
+        </div>
+        <div class="feedback" id="fb-q2"></div>
+      </article>
+
+      <!-- Întrebarea 3 -->
+      <article class="question-card" data-correct="a">
+        <p class="q-title">3. Care este o regulă esențială de protecție a muncii la lucrul manual cu acul?</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q3" value="a" /><span>Folosirea degetarului la împingerea acului prin materiale dense și păstrarea acelor într-o perniță sau cutie.</span></label>
+          <label class="option"><input type="radio" name="q3" value="b" /><span>Ținerea acelor nefolosite între buze în timpul lucrului.</span></label>
+          <label class="option"><input type="radio" name="q3" value="c" /><span>Tăierea aței cu dinții pentru a economisi timp.</span></label>
+          <label class="option"><input type="radio" name="q3" value="d" /><span>Îndepărtarea gămăliilor doar după ce produsul este călcat.</span></label>
+        </div>
+        <div class="feedback" id="fb-q3"></div>
+      </article>
+
+      <!-- Întrebarea 4 -->
+      <article class="question-card" data-correct="d">
+        <p class="q-title">4. Ce caracterizează punctul „cruciuliță” în broderia tradițională și decorativă?</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q4" value="a" /><span>Este o cusătură continuă în zig-zag folosită exclusiv la butoniere.</span></label>
+          <label class="option"><input type="radio" name="q4" value="b" /><span>Se execută doar cu ață metalică pe piele ecologică.</span></label>
+          <label class="option"><input type="radio" name="q4" value="c" /><span>Înlocuiește complet îmbinarea pieselor la mașină.</span></label>
+          <label class="option"><input type="radio" name="q4" value="d" /><span>Se formează din două împunsături diagonale care se intersectează, păstrând aceeași direcție a stratului superior.</span></label>
+        </div>
+        <div class="feedback" id="fb-q4"></div>
+      </article>
+
+      <!-- Întrebarea 5 -->
+      <article class="question-card" data-correct="b">
+        <p class="q-title">5. Ce lungime este recomandată, de regulă, pentru firul de ață la cusutul manual, pentru a evita încâlcirea?</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q5" value="a" /><span>Peste 1,5 metri.</span></label>
+          <label class="option"><input type="radio" name="q5" value="b" /><span>Aproximativ lungimea antebrațului (circa 40–50 cm).</span></label>
+          <label class="option"><input type="radio" name="q5" value="c" /><span>Sub 10 cm, fără nod de capăt.</span></label>
+          <label class="option"><input type="radio" name="q5" value="d" /><span>Lungimea nu contează dacă ața este cerată.</span></label>
+        </div>
+        <div class="feedback" id="fb-q5"></div>
+      </article>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Verifică testul</button>
+        <button type="button" id="sendBtn" class="btn-send" disabled>Trimite rezultatele</button>
+        <button type="button" id="resetBtn" class="btn-secondary">Resetează</button>
+      </div>
+    </form>
+
+    <div id="scoreBox" class="score-box" role="status" aria-live="polite"></div>
+    <div id="statusBox" class="status-box" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    // Înlocuiește cu URL-ul /exec obținut din Google Apps Script
+    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyIO1al3JG28onUKm6Hb8LJ85Bt1Ulq6vR5byprA2Rrafl_E9Phi3BMiNP_dbKzaGkx/exec";
+
+    const explanations = {
+      q1: "Tivul ascuns prinde doar câteva fibre de pe dosul materialului, lăsând fața curată.",
+      q2: "Vârful bont separă firele țesăturii fără să le rupă, iar urechea largă facilitează trecerea firelor de muliné.",
+      q3: "Degetarul protejează degetul, iar depozitarea ordonată previne înțepăturile accidentale.",
+      q4: "Direcția uniformă a ultimului braț al cruciuliței asigură un aspect îngrijit și reflexie constantă a luminii.",
+      q5: "Un fir prea lung se răsucește și se înnoadă ușor în timpul trecerilor repetate prin material."
+    };
+
+    const form = document.getElementById("quizForm");
+    const scoreBox = document.getElementById("scoreBox");
+    const statusBox = document.getElementById("statusBox");
+    const sendBtn = document.getElementById("sendBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let lastPayload = null;
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const studentName = document.getElementById("studentName").value.trim();
+      const studentClass = document.getElementById("studentClass").value.trim();
+
+      if (!studentName || !studentClass) {
+        statusBox.className = "status-box err";
+        statusBox.textContent = "Completează numele și clasa înainte de a verifica testul.";
+        return;
+      }
+
+      const cards = document.querySelectorAll(".question-card");
+      let score = 0;
+      const answersSummary = [];
+
+      cards.forEach((card, idx) => {
+        const qName = `q${idx + 1}`;
+        const correct = card.dataset.correct;
+        const selected = form.querySelector(`input[name="${qName}"]:checked`);
+        const fb = document.getElementById(`fb-${qName}`);
+
+        fb.className = "feedback";
+        if (!selected) {
+          answersSummary.push(`Î${idx + 1}: -`);
+          fb.classList.add("incorrect");
+          fb.textContent = `Nu ai selectat un răspuns. Varianta corectă este (${correct.toUpperCase()}). ${explanations[qName]}`;
+          return;
+        }
+
+        answersSummary.push(`Î${idx + 1}: ${selected.value.toUpperCase()}`);
+        if (selected.value === correct) {
+          score++;
+          fb.classList.add("correct");
+          fb.textContent = `Corect! ${explanations[qName]}`;
+        } else {
+          fb.classList.add("incorrect");
+          fb.textContent = `Greșit. Varianta corectă este (${correct.toUpperCase()}). ${explanations[qName]}`;
+        }
+      });
+
+      const percent = Math.round((score / cards.length) * 100);
+      lastPayload = {
+        studentName,
+        studentClass,
+        scoreText: `${score} / ${cards.length}`,
+        percentText: `${percent}%`,
+        answersText: answersSummary.join(", ")
+      };
+
+      scoreBox.style.display = "block";
+      scoreBox.textContent = `Rezultat pentru ${studentName} (${studentClass}): ${score} / ${cards.length} (${percent}%).`;
+      statusBox.className = "status-box";
+      statusBox.textContent = "";
+      sendBtn.disabled = false;
+      scoreBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    sendBtn.addEventListener("click", async () => {
+      if (!lastPayload) return;
+
+      if (!GOOGLE_SHEET_WEBAPP_URL.startsWith("https://")) {
+        statusBox.className = "status-box err";
+        statusBox.textContent = "Configurează mai întâi URL-ul aplicației web Google Apps Script în codul HTML.";
+        return;
+      }
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Se trimite...";
+      statusBox.className = "status-box";
+
+      try {
+        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(lastPayload)
+        });
+
+        statusBox.className = "status-box ok";
+        statusBox.textContent = "Rezultatele au fost trimise către Google Sheet!";
+        sendBtn.textContent = "Trimis ✓";
+      } catch (error) {
+        statusBox.className = "status-box err";
+        statusBox.textContent = "Eroare la trimitere. Verifică conexiunea la internet și încearcă din nou.";
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Trimite rezultatele";
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      lastPayload = null;
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Trimite rezultatele";
+      document.querySelectorAll(".feedback").forEach((fb) => {
+        fb.className = "feedback";
+        fb.textContent = "";
+      });
+      scoreBox.style.display = "none";
+      scoreBox.textContent = "";
+      statusBox.className = "status-box";
+      statusBox.textContent = "";
+    });
+  </script>
+</body>
+</html>
